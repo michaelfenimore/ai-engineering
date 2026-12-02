@@ -1,19 +1,22 @@
-def calculate_cost(tokens: int, price: float) -> float:
+from decimal import Decimal
+
+
+def calculate_cost(tokens: int, price: Decimal) -> Decimal:
     """
     Calculate the cost of tokens based on the price per million tokens.
 
     Args:
         tokens (int): The number of tokens.
-        price (float): The price in dollars per 1,000,000 tokens.
+        price (Decimal): The price in dollars per 1,000,000 tokens.
 
     Returns:
-        float: The total cost of the tokens.
+        Decimal: The total cost of the tokens.
     """
-    return (tokens / 1_000_000) * price
+    return (Decimal(tokens) / 1_000_000) * price
 
 
-input_cost = calculate_cost(2500, 3.00)
-output_cost = calculate_cost(750, 15.00)
+input_cost = calculate_cost(2500, Decimal("3.00"))
+output_cost = calculate_cost(750, Decimal("15.00"))
 
 total_cost = input_cost + output_cost
 

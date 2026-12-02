@@ -1,13 +1,15 @@
+from decimal import Decimal
+
 model_name = "Example AI Model"
 
 input_tokens = 2500
 output_tokens = 750
 
-input_price_per_million = 3.00
-output_price_per_million = 15.00
+input_price_per_million = Decimal("3.00")
+output_price_per_million = Decimal("15.00")
 
-input_cost = input_tokens / 1_000_000 * input_price_per_million
-output_cost = output_tokens / 1_000_000 * output_price_per_million
+input_cost = Decimal(input_tokens) / 1_000_000 * input_price_per_million
+output_cost = Decimal(output_tokens) / 1_000_000 * output_price_per_million
 
 total_cost = input_cost + output_cost
 
