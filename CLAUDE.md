@@ -15,8 +15,10 @@ A personal, hands-on 8-week AI engineering curriculum (Python → ML → LLMs/Ge
 
 ## Python Coding Standards
 
-- **Exact Base-10 Arithmetic:** For any financial calculations, currency, or exact decimal math, always use Python's `decimal.Decimal` module instead of `float`.
-- **String Initialization:** Always initialize `Decimal` instances from strings (e.g., `Decimal('0.10')`), never from floats (e.g., `Decimal(0.10)`), to avoid binary floating-point precision loss.
+- **Money uses `Decimal`:** For money, currency, accounting, tax, pricing and billing calculations (including token-cost estimates), use `decimal.Decimal`, never `float`.
+- **Everything else uses `float`:** For non-monetary numbers (ML metrics, probabilities, percentages, statistics, measurements, model weights, progress calculations), use `float`. Do not use `Decimal` there.
+- **String initialization:** Always create `Decimal` values from strings (`Decimal('0.10')`), never from floats (`Decimal(0.10)`), to avoid binary floating-point error.
+- **Boundaries:** Don't mix the two in one expression. Convert a float to `Decimal` through `Decimal(str(x))` only when a non-monetary value (for example a tax rate computed by a model) feeds into a money calculation.
 
 ## Running code
 
