@@ -1,10 +1,10 @@
 def calculate_cost(tokens: int, price: float) -> float:
     """
-    Calculate the cost of tokens based on the price per token.
+    Calculate the cost of tokens based on the price per million tokens.
 
     Args:
         tokens (int): The number of tokens.
-        price (float): The price per token.
+        price (float): The price in dollars per 1,000,000 tokens.
 
     Returns:
         float: The total cost of the tokens.

@@ -152,10 +152,8 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
-# Environments Credentials
+# Environments
 .env
-.env.*
-!.env.example
 .envrc
 .venv
 env/
@@ -163,6 +161,11 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Credentials (keep example templates)
+.env.*
+!.env.example
+!.env.*.example
 
 # Conda environments
 conda-meta/
