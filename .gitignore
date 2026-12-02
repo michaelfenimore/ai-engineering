@@ -6,6 +6,9 @@ __pycache__/
 # C extensions
 *.so
 
+# macOS
+.DS_Store
+
 # Distribution / packaging
 .Python
 build/
@@ -149,8 +152,10 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
-# Environments
+# Environments Credentials
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
