@@ -1,3 +1,5 @@
+import math
+
 raw_document_id: str = "  doc-001025  "
 raw_title: str = "  advances in cardiovascular medicine  "
 raw_specialty: str = "  CARDIOLOGY  "
@@ -9,20 +11,23 @@ raw_approved: str = " TRUE "
 min_word_count: int = 100
 max_word_count: int = 5000
 min_confidence_score: float = 0.85
+max_confidence_score: float = 1.0
 estimated_tokens_per_word: float = 1.3
 
 max_document_tokens: int = 4000
 
 checks: dict[str, bool] = {
-    "Document ID": raw_document_id.strip().upper() == "DOC-001025",
-    "Document Title": raw_title.strip().lower()
-    == "advances in cardiovascular medicine",
-    "Specialty": raw_specialty.strip().lower() == "cardiology",
-    "Author Email": raw_author_email.strip().lower() == "researcher@example.com",
+    "Document ID": raw_document_id.strip().upper().startswith("DOC-"),
+    "Document Title": bool(raw_title.strip()),
+    "Specialty": bool(raw_specialty.strip()),
+    "Author Email": "@" in raw_author_email.strip().lower()
+    and raw_author_email.strip().lower().endswith(".com"),
     "Word Count": min_word_count <= int(raw_word_count) <= max_word_count,
-    "Confidence Score": float(raw_confidence_score) >= min_confidence_score,
+    "Confidence Score": min_confidence_score
+    <= float(raw_confidence_score)
+    <= max_confidence_score,
     "Approval": raw_approved.strip().capitalize() == "True",
-    "Token Limit": int(float(raw_word_count) * estimated_tokens_per_word)
+    "Token Limit": math.ceil(float(raw_word_count) * estimated_tokens_per_word)
     <= max_document_tokens,
 }
 
@@ -30,15 +35,18 @@ validation_rows = "\n".join(
     f"{name + ':':<20} {'PASS' if passed else 'FAIL'}"
     for name, passed in checks.items()
 )
-process_status = "PASS" if all(checks.values()) else "FAIL"
+process_status = "ACCEPTED" if all(checks.values()) else "REJECTED"
 
 failure_messages: dict[str, str] = {
-    "Document ID": "Document ID does not match the expected ID.",
-    "Document Title": "Document title does not match the expected title.",
-    "Specialty": "Specialty is not cardiology.",
-    "Author Email": "Author email does not match the expected address.",
+    "Document ID": "Document ID must start with 'DOC-'.",
+    "Document Title": "Document title must not be empty.",
+    "Specialty": "Specialty must not be empty.",
+    "Author Email": "Author email must contain '@' and end with '.com'.",
     "Word Count": "Word count is outside the allowed range.",
-    "Confidence Score": "Confidence score is below the required threshold.",
+    "Confidence Score": (
+        f"Confidence score must be between {min_confidence_score} "
+        f"and {max_confidence_score}."
+    ),
     "Approval": "Document has not been approved.",
     "Token Limit": "Estimated tokens exceed the processing limit.",
 }
@@ -64,7 +72,7 @@ output = f"""
 {"Author Email:":<20} {raw_author_email.strip().lower()}
 
 {"Word Count:":<20} {int(raw_word_count):,}
-{"Estimated Tokens:":<20} {int(float(raw_word_count) * estimated_tokens_per_word):,}
+{"Estimated Tokens:":<20} {math.ceil(float(raw_word_count) * estimated_tokens_per_word):,}
 {"Token Limit:":<20} {max_document_tokens:,}
 {"Confidence Score:":<20} {float(raw_confidence_score):.2%}
 {"Approved:":<20} {"Yes" if raw_approved.strip().capitalize() == "True" else "No"}
