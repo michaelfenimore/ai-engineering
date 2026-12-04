@@ -8,27 +8,34 @@ raw_word_count: str = "3500"
 raw_confidence_score: str = "0.78"
 raw_approved: str = " TRUE "
 
-min_word_count: int = 100
-max_word_count: int = 5000
-min_confidence_score: float = 0.85
-max_confidence_score: float = 1.0
-estimated_tokens_per_word: float = 1.3
+MIN_WORD_COUNT: int = 100
+MAX_WORD_COUNT: int = 5000
+MIN_CONFIDENCE_SCORE: float = 0.85
+MAX_CONFIDENCE_SCORE: float = 1.0
+ESTIMATED_TOKENS_PER_WORD: float = 1.3
+MAX_DOCUMENT_TOKENS: int = 4000
 
-max_document_tokens: int = 4000
+# Normalize and convert incoming data
+document_id: str = raw_document_id.strip().upper()
+document_title: str = raw_title.strip().title()
+specialty: str = raw_specialty.strip().lower()
+author_email: str = raw_author_email.strip().lower()
+word_count: int = int(raw_word_count)
+confidence_score: float = float(raw_confidence_score)
+approved: bool = raw_approved.strip().capitalize() == "True"
+estimated_tokens: int = math.ceil(word_count * ESTIMATED_TOKENS_PER_WORD)
 
 checks: dict[str, bool] = {
-    "Document ID": raw_document_id.strip().upper().startswith("DOC-"),
-    "Document Title": bool(raw_title.strip()),
-    "Specialty": bool(raw_specialty.strip()),
-    "Author Email": "@" in raw_author_email.strip().lower()
-    and raw_author_email.strip().lower().endswith(".com"),
-    "Word Count": min_word_count <= int(raw_word_count) <= max_word_count,
-    "Confidence Score": min_confidence_score
-    <= float(raw_confidence_score)
-    <= max_confidence_score,
-    "Approval": raw_approved.strip().capitalize() == "True",
-    "Token Limit": math.ceil(float(raw_word_count) * estimated_tokens_per_word)
-    <= max_document_tokens,
+    "Document ID": document_id.startswith("DOC-"),
+    "Document Title": bool(document_title),
+    "Specialty": bool(specialty),
+    "Author Email": "@" in author_email and author_email.endswith(".com"),
+    "Word Count": MIN_WORD_COUNT <= word_count <= MAX_WORD_COUNT,
+    "Confidence Score": MIN_CONFIDENCE_SCORE
+    <= confidence_score
+    <= MAX_CONFIDENCE_SCORE,
+    "Approval": approved,
+    "Token Limit": estimated_tokens <= MAX_DOCUMENT_TOKENS,
 }
 
 validation_rows = "\n".join(
@@ -44,8 +51,8 @@ failure_messages: dict[str, str] = {
     "Author Email": "Author email must contain '@' and end with '.com'.",
     "Word Count": "Word count is outside the allowed range.",
     "Confidence Score": (
-        f"Confidence score must be between {min_confidence_score} "
-        f"and {max_confidence_score}."
+        f"Confidence score must be between {MIN_CONFIDENCE_SCORE} "
+        f"and {MAX_CONFIDENCE_SCORE}."
     ),
     "Approval": "Document has not been approved.",
     "Token Limit": "Estimated tokens exceed the processing limit.",
@@ -66,16 +73,16 @@ output = f"""
  HEALTHCARE AI DOCUMENT VALIDATOR
 ============================================
 
-{"Document ID:":<20} {raw_document_id.strip().upper()}
-{"Title:":<20} {raw_title.strip().title()}
-{"Specialty:":<20} {raw_specialty.strip().lower()}
-{"Author Email:":<20} {raw_author_email.strip().lower()}
+{"Document ID:":<20} {document_id}
+{"Title:":<20} {document_title}
+{"Specialty:":<20} {specialty}
+{"Author Email:":<20} {author_email}
 
-{"Word Count:":<20} {int(raw_word_count):,}
-{"Estimated Tokens:":<20} {math.ceil(float(raw_word_count) * estimated_tokens_per_word):,}
-{"Token Limit:":<20} {max_document_tokens:,}
-{"Confidence Score:":<20} {float(raw_confidence_score):.2%}
-{"Approved:":<20} {"Yes" if raw_approved.strip().capitalize() == "True" else "No"}
+{"Word Count:":<20} {word_count:,}
+{"Estimated Tokens:":<20} {estimated_tokens:,}
+{"Token Limit:":<20} {MAX_DOCUMENT_TOKENS:,}
+{"Confidence Score:":<20} {confidence_score:.2%}
+{"Approved:":<20} {"Yes" if approved else "No"}
 
 --------------------------------------------
 VALIDATION RESULTS
